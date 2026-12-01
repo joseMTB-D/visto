@@ -1,9 +1,8 @@
-package net.anime.visto.DataBase;
+package net.anime.visto.Service.Anime;
 
 import net.anime.visto.Models.Service.Anime.Anime;
 import net.anime.visto.Models.Service.Anime.Episode;
 
-import net.anime.visto.Service.Anime.AnimeService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -11,7 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest
-public class vistoDBTest {
+public class AnimeServiceImplTest {
 
     @Autowired
     private AnimeService animeService;

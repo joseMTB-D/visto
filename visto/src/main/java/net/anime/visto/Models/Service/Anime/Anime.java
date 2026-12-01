@@ -18,7 +18,6 @@ import java.util.UUID;
 public class Anime {
 
     @Id
-
     String id = UUID.randomUUID().toString();
 
     String name;

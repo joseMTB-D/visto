@@ -7,11 +7,11 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class Response {
 
-    private String status;
+    public String status;
 
-    private Integer errorCode;
+    public Integer errorCode;
 
-    private String message;
+    public String message;
 
 
 

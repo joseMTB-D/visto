@@ -3,6 +3,8 @@ package net.anime.visto.Requests.Auth;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 
+import java.util.Base64;
+
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserResponse {
@@ -14,4 +16,5 @@ public class UserResponse {
     String email;
 
     String password;
+
 }

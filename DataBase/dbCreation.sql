@@ -22,9 +22,8 @@ CREATE TABLE IF NOT EXISTS episode (
     VIDEO text
 );
 
-CREATE TABLE IF NOT EXISTS usuarios (
-    ID integer primary key NOT NULL auto_increment,
-    NAME varchar(255) not null,
+CREATE TABLE IF NOT EXISTS users (
+    USERNAME varchar(255) not null primary key,
     EMAIL varchar(255) not null,
     PASSWORD varchar(255) not null
 );
