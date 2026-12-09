@@ -6,6 +6,7 @@ import net.anime.visto.Service.Auth.Interfaces.CredentialsService;
 import net.anime.visto.DTO.Response;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,11 +18,49 @@ public class CredentialsServiceImpl implements CredentialsService {
     Logger log = LoggerFactory.getLogger(CredentialsServiceImpl.class);
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public CredentialsServiceImpl(UserRepository userRepository) {
+
+    public CredentialsServiceImpl(PasswordEncoder cryptoPasswordEncoder, UserRepository userRepository) {
+        this.passwordEncoder = cryptoPasswordEncoder;
         this.userRepository = userRepository;
     }
 
+
+    /***
+     * Registers a new user with the provided username, email, and password.
+     * @param userName
+     * @param email
+     * @param password
+     * @return
+     */
+    @Override
+    public Response register(String userName, String email, String password) {
+        log.info("[CredentialsServiceImpl-register]: Registering user: " + userName);
+        Response responseDTO = new Response();
+        try {
+            if (userRepository.existsById(userName)) {
+                responseDTO.status = "error";
+                responseDTO.errorCode = 409;
+                responseDTO.message = "User already exists";
+                log.error("[CredentialsServiceImpl-register]: User already exists");
+            } else {
+                String encodedPassword = passwordEncoder.encode(password);
+                User newUser = new User(userName, email, encodedPassword);
+                userRepository.save(newUser);
+                responseDTO.status = "success";
+                responseDTO.errorCode = 201;
+                responseDTO.message = "User registered successfully";
+                log.info("[CredentialsServiceImpl-register]: User registered successfully");
+            }
+        } catch (Exception e) {
+            responseDTO.status = "error";
+            responseDTO.errorCode = 500;
+            responseDTO.message = "Internal server error";
+            log.error("[CredentialsServiceImpl-register]: Error during registration - " + e);
+        }
+        return responseDTO;
+    }
 
     /**
      * Validates the provided username and password against the stored credentials in the UserRepository.
@@ -68,8 +107,7 @@ public class CredentialsServiceImpl implements CredentialsService {
                     log.error("[CredentialsServiceImpl-validateuserName]: User not found");
                 }
                 if (user.getPassword() != null || !user.getPassword().isEmpty()) {
-                    String storedPasswordDecoded = user.desencriptPassword();
-                    if (storedPasswordDecoded.equals(password)) {
+                    if (passwordEncoder.matches(password, user.getPassword())) {
                         correctPassword = true;
                     } else {
                         log.error("[CredentialsServiceImpl-validateuserName]: Incorrect Password");

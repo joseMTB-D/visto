@@ -1,5 +1,6 @@
 package net.anime.visto.Models.Service.Auth;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -23,15 +24,7 @@ public class User {
 
     String email;
 
+    @JsonIgnore
     String password;
 
-    public String encriptPassword (){
-        String base64Password = Base64.getEncoder().encodeToString(this.password.getBytes());
-        return base64Password;
-    }
-
-    public String desencriptPassword (){
-        String base64Password = new String(Base64.getDecoder().decode(this.password));
-        return base64Password;
-    }
 }

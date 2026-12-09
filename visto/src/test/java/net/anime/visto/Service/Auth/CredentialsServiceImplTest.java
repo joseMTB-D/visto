@@ -28,6 +28,18 @@ public class CredentialsServiceImplTest {
         assertEquals("Login successful", "Login successful", response.message);
     }
 
+    @Test
+    public void credentialsServiceRegisterTest() {
+        response = credentialsService.register("tobravo", "tobravo@example.com", "123456");
+        System.out.println(response.message);
+        System.out.println(response.errorCode);
+        System.out.println(response.status);
+
+        assertEquals("Register error code", 201, response.errorCode);
+        assertEquals("Register status", "success", response.status);
+        assertEquals("Register successful", "User registered successfully", response.message);
+    }
+
 
 
 

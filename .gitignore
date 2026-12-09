@@ -1,4 +1,4 @@
-HELP.md
+visto/HELP.md
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Development Notes ###
+Certificates
+
+### Copilot ###
+.github
+
+
+Certificates/generateCertificate.md
