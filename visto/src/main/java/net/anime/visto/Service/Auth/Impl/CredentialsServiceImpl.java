@@ -9,7 +9,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -45,6 +47,16 @@ public class CredentialsServiceImpl implements CredentialsService {
                 responseDTO.message = "User already exists";
                 log.error("[CredentialsServiceImpl-register]: User already exists");
             } else {
+                Map<Object, Object> ValidationResult = creationPasswordControl(password);
+                Boolean isValidPassword = (Boolean) ((Map<?, ?>) ValidationResult.get("validation")).get("valid");
+                String validationMessage = (String) ((Map<?, ?>) ValidationResult.get("message")).get("message");
+                if (!isValidPassword) {
+                    responseDTO.status = "error";
+                    responseDTO.errorCode = 400;
+                    responseDTO.message = validationMessage;
+                    log.error("[CredentialsServiceImpl-register]: Invalid password -> " + validationMessage);
+                    return responseDTO;
+                }
                 String encodedPassword = passwordEncoder.encode(password);
                 User newUser = new User(userName, email, encodedPassword);
                 userRepository.save(newUser);
@@ -60,6 +72,53 @@ public class CredentialsServiceImpl implements CredentialsService {
             log.error("[CredentialsServiceImpl-register]: Error during registration - " + e);
         }
         return responseDTO;
+    }
+
+    //TODO Mejorar el MAP para hacerlo mas claro y que devuelva un objeto con el mensaje y el booleano de validación
+    /***
+     * Validates the provided password against the defined password policy.
+     * @param password
+     * @return
+     */
+    private Map<Object, Object> creationPasswordControl(String password) {
+        Map<String, Boolean> validationMap = new HashMap<>();
+        Map<String, String> messageMap = new HashMap<>();
+        Map<Object, Object> result = new HashMap<>();
+
+        validationMap.put("valid", true);
+        messageMap.put("message", "Password is valid");
+        result.put("validation", validationMap);
+        result.put("message", messageMap);
+
+        if (password.length() < 6) {
+            validationMap.put("valid", false);
+            messageMap.put("message", "Password must be at least 6 characters long");
+            result.put("validation", validationMap);
+            result.put("message", messageMap);
+            return result;
+        }
+        if (!password.matches(".*[A-Z].*")) {
+            validationMap.put("valid", false);
+            messageMap.put("message", "Password must contain at least one uppercase letter");
+            result.put("validation", validationMap);
+            result.put("message", messageMap);
+            return result;
+        }
+        if (!password.matches(".*[a-z].*")) {
+            validationMap.put("valid", false);
+            messageMap.put("message", "Password must contain at least one lowercase letter");
+            result.put("validation", validationMap);
+            result.put("message", messageMap);
+            return result;
+        }
+        if (!password.matches(".*\\d.*")) {
+            validationMap.put("valid", false);
+            messageMap.put("message", "Password must contain at least one digit");
+            result.put("validation", validationMap);
+            result.put("message", messageMap);
+            return result;
+        }
+        return result;
     }
 
     /**
