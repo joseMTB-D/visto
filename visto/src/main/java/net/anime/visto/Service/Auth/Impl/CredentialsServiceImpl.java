@@ -9,10 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class CredentialsServiceImpl implements CredentialsService {
@@ -47,14 +44,18 @@ public class CredentialsServiceImpl implements CredentialsService {
                 responseDTO.message = "User already exists";
                 log.error("[CredentialsServiceImpl-register]: User already exists");
             } else {
-                Map<Object, Object> ValidationResult = creationPasswordControl(password);
-                Boolean isValidPassword = (Boolean) ((Map<?, ?>) ValidationResult.get("validation")).get("valid");
-                String validationMessage = (String) ((Map<?, ?>) ValidationResult.get("message")).get("message");
+               List<String> listErrors = creationPasswordControl(password);
+                boolean isValidPassword = listErrors.isEmpty();
                 if (!isValidPassword) {
                     responseDTO.status = "error";
                     responseDTO.errorCode = 400;
-                    responseDTO.message = validationMessage;
-                    log.error("[CredentialsServiceImpl-register]: Invalid password -> " + validationMessage);
+                    String messageError = "Invalid password:[\n";
+                    for (String error : listErrors) {
+                        messageError += " -"+ error + ".\n";
+                    }
+                    messageError += "]";
+                    responseDTO.message = messageError;
+                    log.error("[CredentialsServiceImpl-register]: Invalid password -> \n" + responseDTO.message);
                     return responseDTO;
                 }
                 String encodedPassword = passwordEncoder.encode(password);
@@ -74,49 +75,26 @@ public class CredentialsServiceImpl implements CredentialsService {
         return responseDTO;
     }
 
-    //TODO Mejorar el MAP para hacerlo mas claro y que devuelva un objeto con el mensaje y el booleano de validación
+    //TODO: Intentar que la validacion de la contraseña se haga con un map.
     /***
      * Validates the provided password against the defined password policy.
      * @param password
      * @return
      */
-    private Map<Object, Object> creationPasswordControl(String password) {
-        Map<String, Boolean> validationMap = new HashMap<>();
-        Map<String, String> messageMap = new HashMap<>();
-        Map<Object, Object> result = new HashMap<>();
-
-        validationMap.put("valid", true);
-        messageMap.put("message", "Password is valid");
-        result.put("validation", validationMap);
-        result.put("message", messageMap);
+    private List<String> creationPasswordControl(String password) {
+        List<String> result = new ArrayList<>();
 
         if (password.length() < 6) {
-            validationMap.put("valid", false);
-            messageMap.put("message", "Password must be at least 6 characters long");
-            result.put("validation", validationMap);
-            result.put("message", messageMap);
-            return result;
+           result.add("Password must be at least 6 characters long");
         }
         if (!password.matches(".*[A-Z].*")) {
-            validationMap.put("valid", false);
-            messageMap.put("message", "Password must contain at least one uppercase letter");
-            result.put("validation", validationMap);
-            result.put("message", messageMap);
-            return result;
+            result.add("Password must contain at least one uppercase letter");
         }
         if (!password.matches(".*[a-z].*")) {
-            validationMap.put("valid", false);
-            messageMap.put("message", "Password must contain at least one lowercase letter");
-            result.put("validation", validationMap);
-            result.put("message", messageMap);
-            return result;
+            result.add("Password must contain at least one lowercase letter");
         }
         if (!password.matches(".*\\d.*")) {
-            validationMap.put("valid", false);
-            messageMap.put("message", "Password must contain at least one digit");
-            result.put("validation", validationMap);
-            result.put("message", messageMap);
-            return result;
+            result.add("Password must contain at least one digit");
         }
         return result;
     }
