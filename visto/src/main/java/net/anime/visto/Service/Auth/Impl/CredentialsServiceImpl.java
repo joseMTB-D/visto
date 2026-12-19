@@ -26,6 +26,7 @@ public class CredentialsServiceImpl implements CredentialsService {
     }
 
 
+    //TODO: Añadir la logica de validacion del email.
     /***
      * Registers a new user with the provided username, email, and password.
      * @param userName
@@ -40,7 +41,7 @@ public class CredentialsServiceImpl implements CredentialsService {
         try {
             if (userRepository.existsById(userName)) {
                 responseDTO.status = "error";
-                responseDTO.errorCode = 409;
+                responseDTO.code = 409;
                 responseDTO.message = "User already exists";
                 log.error("[CredentialsServiceImpl-register]: User already exists");
             } else {
@@ -48,7 +49,7 @@ public class CredentialsServiceImpl implements CredentialsService {
                 boolean isValidPassword = listErrors.isEmpty();
                 if (!isValidPassword) {
                     responseDTO.status = "error";
-                    responseDTO.errorCode = 400;
+                    responseDTO.code = 400;
                     String messageError = "Invalid password:[\n";
                     for (String error : listErrors) {
                         messageError += " -"+ error + ".\n";
@@ -62,20 +63,19 @@ public class CredentialsServiceImpl implements CredentialsService {
                 User newUser = new User(userName, email, encodedPassword);
                 userRepository.save(newUser);
                 responseDTO.status = "success";
-                responseDTO.errorCode = 201;
+                responseDTO.code = 201;
                 responseDTO.message = "User registered successfully";
                 log.info("[CredentialsServiceImpl-register]: User registered successfully");
             }
         } catch (Exception e) {
             responseDTO.status = "error";
-            responseDTO.errorCode = 500;
+            responseDTO.code = 500;
             responseDTO.message = "Internal server error";
             log.error("[CredentialsServiceImpl-register]: Error during registration - " + e);
         }
         return responseDTO;
     }
 
-    //TODO: Intentar que la validacion de la contraseña se haga con un map.
     /***
      * Validates the provided password against the defined password policy.
      * @param password
@@ -84,16 +84,29 @@ public class CredentialsServiceImpl implements CredentialsService {
     private List<String> creationPasswordControl(String password) {
         List<String> result = new ArrayList<>();
 
+        boolean hasUppercase = false;
+        boolean hasLowercase = false;
+        boolean hasDigit = false;
+
+        for(char c : password.toCharArray()) {
+            if(Character.isUpperCase(c)) {
+                hasUppercase = true;
+            } else if(Character.isLowerCase(c)) {
+                hasLowercase = true;
+            } else if(Character.isDigit(c)) {
+                hasDigit = true;
+            }
+        }
         if (password.length() < 6) {
            result.add("Password must be at least 6 characters long");
         }
-        if (!password.matches(".*[A-Z].*")) {
-            result.add("Password must contain at least one uppercase letter");
-        }
-        if (!password.matches(".*[a-z].*")) {
+        if (!hasLowercase) {
             result.add("Password must contain at least one lowercase letter");
         }
-        if (!password.matches(".*\\d.*")) {
+        if (!hasUppercase) {
+            result.add("Password must contain at least one uppercase letter");
+        }
+        if (!hasDigit) {
             result.add("Password must contain at least one digit");
         }
         return result;
@@ -113,12 +126,12 @@ public class CredentialsServiceImpl implements CredentialsService {
         if(validateuser(userName,password)){
             isValid = true;
             responseDTO.status = "success";
-            responseDTO.errorCode = 200;
+            responseDTO.code = 200;
             responseDTO.message = "Login successful";
             log.info("[CredentialsServiceImpl-login]: User validated successfully");
         }else{
             responseDTO.status = "error";
-            responseDTO.errorCode = 401;
+            responseDTO.code = 401;
             responseDTO.message = "Invalid credentials";
             log.error("[CredentialsServiceImpl-login]: User not found");
         }

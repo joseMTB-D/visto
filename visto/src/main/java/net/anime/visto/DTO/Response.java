@@ -9,7 +9,7 @@ public class Response {
 
     public String status;
 
-    public Integer errorCode;
+    public Integer code;
 
     public String message;
 

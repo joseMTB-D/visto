@@ -22,7 +22,7 @@ public class CredentialsServiceImplTest {
     public void credentialsServiceRegisterOKTest() {
         response = credentialsService.register("tobravo_1", "tobravo_1@example.com", "Alpha123");
 
-        assertEquals("Register error code", 201, response.errorCode);
+        assertEquals("Register error code", 201, response.code);
         assertEquals("Register status", "success", response.status);
         assertEquals("Register successful", "User registered successfully", response.message);
     }
@@ -31,27 +31,42 @@ public class CredentialsServiceImplTest {
     public void credentialsServiceCreationPasswordControlKOLowercaseTest() {
         response = credentialsService.register("tobravo_2", "tobravo_2@example.com", "ALPHA123");
 
-        assertEquals("Register error code", 400, response.errorCode);
+        assertEquals("Register error code", 400, response.code);
         assertEquals("Register status", "error", response.status);
-        assertEquals("Register successful", "Password must contain at least one lowercase letter", response.message);
+        assertEquals("Invalid password:[\n" +
+                " -Password must contain at least one uppercase letter.\n" +
+                "]",
+                "Invalid password:[\n" +
+                        " -Password must contain at least one lowercase letter.\n" +
+                        "]", response.message);
     }
 
     @Test
     public void credentialsServiceCreationPasswordControlKOUppercaseTest() {
         response = credentialsService.register("tobravo_3", "tobravo_3@example.com", "alpha123");
 
-        assertEquals("Register error code", 400, response.errorCode);
+        assertEquals("Register error code", 400, response.code);
         assertEquals("Register status", "error", response.status);
-        assertEquals("Password must contain at least one uppercase letter", "Password must contain at least one uppercase letter", response.message);
+        assertEquals("Invalid password:[\n" +
+                " -Password must contain at least one uppercase letter.\n" +
+                "]",
+                "Invalid password:[\n" +
+                        " -Password must contain at least one uppercase letter.\n" +
+                        "]", response.message);
     }
 
     @Test
     public void credentialsServiceCreationPasswordControlKONoDigitsTest() {
         response = credentialsService.register("tobravo_4", "tobravo_4@example.com", "AlphaBeta");
 
-        assertEquals("Register error code", 400, response.errorCode);
+        assertEquals("Register error code", 400, response.code);
         assertEquals("Register status", "error", response.status);
-        assertEquals("Password must contain at least one digit", "Password must contain at least one digit", response.message);
+        assertEquals("Invalid password:[\n" +
+                " -Password must contain at least one digit.\n" +
+                "]",
+                "Invalid password:[\n" +
+                        " -Password must contain at least one digit.\n" +
+                        "]", response.message);
     }
 
     @Test
@@ -59,16 +74,21 @@ public class CredentialsServiceImplTest {
         response = credentialsService.register("tobravo_5", "tobravo_5@example.com", "Alph1");
 
 
-        assertEquals("Register error code", 400, response.errorCode);
+        assertEquals("Register error code", 400, response.code);
         assertEquals("Register status", "error", response.status);
-        assertEquals("Password must be at least 6 characters long", "Password must be at least 6 characters long", response.message);
+        assertEquals("Invalid password:[\n" +
+                " -Password must be at least 6 characters long.\n" +
+                "]",
+                "Invalid password:[\n" +
+                        " -Password must be at least 6 characters long.\n" +
+                        "]", response.message);
     }
 
     @Test
     public void credentialsServiceCreationPasswordControlKOMultipleErrors() {
         response = credentialsService.register("tobravo6", "tobravo_6@example.com", "a1");
 
-        assertEquals("Register error code", 400, response.errorCode);
+        assertEquals("Register error code", 400, response.code);
         assertEquals("Register status", "error", response.status);
         assertEquals("Invalid password:[\n" +
                         " -Password must be at least 6 characters long.\n" +
@@ -80,6 +100,24 @@ public class CredentialsServiceImplTest {
                 "]", response.message);
     }
 
+
+    @Test
+    public void credentialsServiceLoginOKTest() {
+        response = credentialsService.login("tobravo_1", "Alpha123");
+
+        assertEquals("Login error code", 200, response.code);
+        assertEquals("Login status", "success", response.status);
+        assertEquals("Login successful", "Login successful", response.message);
+    }
+
+    @Test
+    public void credentialsServiceLoginKOTest() {
+        response = credentialsService.login("tobravo_1", "Alpha13");
+
+        assertEquals("Login error code", 401, response.code);
+        assertEquals("Login status", "error", response.status);
+        assertEquals("Invalid credentials", "Invalid credentials", response.message);
+    }
 
 
 
